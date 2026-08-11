@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payne Family Meal Planner</title>
+<style>
+:root{--primary:#2563eb;--primary-light:#dbeafe;--primary-dark:#1d4ed8;--success:#16a34a;--success-light:#dcfce7;--warning:#f59e0b;--error:#dc2626;--bg:#f8fafc;--surface:#fff;--text:#1e293b;--text-secondary:#64748b;--text-muted:#94a3b8;--border:#e2e8f0;--border-light:#f1f5f9;--radius:12px;--radius-sm:8px;--shadow:0 1px 3px rgba(0,0,0,.08);--font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;position:sticky;top:0;z-index:100}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;height:52px;gap:16px;flex-wrap:wrap}
+.nav-brand{font-size:16px;font-weight:700;color:var(--primary)}
+.nav-tabs{display:flex;gap:4px}.nav-tab{padding:6px 12px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;color:var(--text-secondary);cursor:pointer;border:none;background:none}
+.nav-tab:hover{background:var(--border-light);color:var(--text)}.nav-tab.active{background:var(--primary-light);color:var(--primary)}
+.nav-user{margin-left:auto;display:flex;align-items:center;gap:6px}.nav-user select{padding:4px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#ccc}.status-dot.online{background:var(--success)}
+.container{max-width:1100px;margin:0 auto;padding:20px}.page{display:none}.page.active{display:block}
+.page-header{margin-bottom:16px}.page-header h2{font-size:18px;font-weight:700}.page-header p{color:var(--text-secondary);font-size:12px;margin-top:3px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.card-title{font-size:14px;font-weight:600;margin-bottom:12px}
+.meal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.day-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.day-header{padding:8px 12px;background:var(--primary);color:#fff;font-weight:600;font-size:12px;display:flex;justify-content:space-between}
+.day-header.today{background:var(--success)}.day-body{padding:12px}
+.sug{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:var(--radius-sm);margin-bottom:5px;border:1px solid var(--border);font-size:12px}
+.sug.sel{border-color:var(--success);background:var(--success-light)}
+.sug-info{flex:1;min-width:0;overflow:hidden}.sug-name{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sug-author{font-size:10px;color:var(--text-muted)}
+.sug-acts{display:flex;gap:4px;align-items:center;flex-shrink:0}
+.ib{width:22px;height:22px;border:none;background:none;cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px}
+.ib:hover{background:var(--border-light)}
+.sb{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:10px}
+.sug.sel .sb{border-color:var(--success);background:var(--success);color:#fff}
+.add-row{display:flex;gap:5px;margin-top:8px}.add-row input{flex:1;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px}.add-row input:focus{outline:none;border-color:var(--primary)}
+.btn{padding:6px 12px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:4px}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}
+.btn-secondary{background:var(--border-light);color:var(--text);border:1px solid var(--border)}
+.btn-sm{padding:4px 8px;font-size:11px}
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.tab{padding:4px 10px;border-radius:14px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text-secondary)}
+.tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.irow{display:flex;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border-light);flex-wrap:wrap;font-size:12px}
+.irow input,.irow select{padding:5px 7px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px}
+.ssec{margin-bottom:16px}.sh{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--border-light);border-radius:var(--radius-sm);margin-bottom:4px;font-weight:600;font-size:13px}
+.sh .badge{background:var(--primary-light);color:var(--primary);font-size:10px;font-weight:600;padding:1px 6px;border-radius:8px;margin-left:auto}
+.si{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--border-light);font-size:12px}
+.si input[type="checkbox"]{width:15px;height:15px;accent-color:var(--success)}.si.chk .sn{text-decoration:line-through;color:var(--text-muted)}
+.sn{flex:1}.sq{color:var(--text-secondary);font-weight:500}.ss{font-size:10px;color:var(--text-muted);background:var(--border-light);padding:1px 5px;border-radius:3px}
+.stats{display:flex;gap:16px;margin-bottom:16px}.stb{text-align:center}.stv{font-size:20px;font-weight:700;color:var(--primary)}.stl{font-size:10px;color:var(--text-muted)}
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;align-items:center;justify-content:center}.mbg.show{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius);padding:18px;width:90%;max-width:380px}.modal h3{margin-bottom:12px;font-size:15px}
+.fg{margin-bottom:8px}.fg label{display:block;font-size:11px;font-weight:500;margin-bottom:2px;color:var(--text-secondary)}.fg input,.fg select{width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px}
+.mbtns{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
+.setup-box{max-width:500px;margin:60px auto;text-align:center;padding:40px}
+.setup-box h2{margin-bottom:12px}.setup-box p{color:var(--text-secondary);font-size:13px;margin-bottom:20px}
+.sync-badge{font-size:10px;color:var(--success);font-weight:500}
+@media(max-width:600px){.meal-grid{grid-template-columns:1fr}.nav-inner{gap:6px}.stats{flex-wrap:wrap}}
+@media print{.nav,.btn,.add-row,.ib,.sb{display:none!important}.page{display:block!important}}
+</style>
+</head>
+<body>
+
+<div id="app-setup" class="setup-box card" style="display:none;">
+  <h2>🍽️ Payne Meal Planner</h2>
+  <p>Who's using the app?</p>
+  <div style="display:flex;flex-direction:column;gap:8px;max-width:200px;margin:0 auto;">
+    <button class="btn btn-primary" onclick="setUser('Adam')" style="justify-content:center;">Adam</button>
+    <button class="btn btn-primary" onclick="setUser('Alana')" style="justify-content:center;">Alana</button>
+    <button class="btn btn-primary" onclick="setUser('Zara')" style="justify-content:center;">Zara</button>
+    <button class="btn btn-primary" onclick="setUser('Olivia')" style="justify-content:center;">Olivia</button>
+  </div>
+</div>
+
+<div id="app-main" style="display:none;">
+<nav class="nav"><div class="nav-inner">
+<div class="nav-brand">🍽️ Payne Meals</div>
+<div class="nav-tabs">
+<button class="nav-tab active" id="t-meals" onclick="showPage('meals')">📅 Meals</button>
+<button class="nav-tab" id="t-shopping" onclick="showPage('shopping')">🛒 Shopping</button>
+<button class="nav-tab" id="t-final" onclick="showPage('final')">✅ Final List</button>
+</div>
+<div class="nav-user">
+  <span class="status-dot online"></span>
+  <span id="userName" style="font-size:12px;font-weight:500;"></span>
+  <button class="btn btn-sm btn-secondary" onclick="switchUser()">Switch</button>
+</div>
+</div></nav>
+<div class="container">
+<div class="page active" id="page-meals">
+  <div class="page-header"><h2>Weekly Meal Plan</h2><p id="wr"></p></div>
+  <div style="margin-bottom:12px"><button class="btn btn-secondary" onclick="resetWeek()">🔄 New Week</button></div>
+  <div class="meal-grid" id="mg"></div>
+</div>
+<div class="page" id="page-shopping">
+  <div class="page-header"><h2>Shopping List Builder</h2><p>Ingredients for meals + other weekly items</p></div>
+  <div class="card"><div class="card-title">🍲 Meal Ingredients</div><div id="mi"></div></div>
+  <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="card-title" style="margin:0">🧺 Other Items</div><button class="btn btn-primary btn-sm" onclick="addOI()">+ Add</button></div>
+  <div class="tabs" id="oTabs"><div class="tab active" onclick="sOT('lunches',this)">Lunches</div><div class="tab" onclick="sOT('treats',this)">Treats</div><div class="tab" onclick="sOT('household',this)">Household</div><div class="tab" onclick="sOT('staples',this)">🥛 Staples</div><div class="tab" onclick="sOT('other',this)">Other</div></div>
+  <div id="oil"></div>
+  </div>
+</div>
+<div class="page" id="page-final">
+  <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
+  <div><h2>Final Shopping List</h2><p>Ordered by supermarket aisle</p></div>
+  <div style="display:flex;gap:5px"><button class="btn btn-secondary" onclick="bFL()">🔄</button><button class="btn btn-primary" onclick="window.print()">🖨️ Print</button><button class="btn btn-secondary" onclick="unC()">↩️</button></div>
+  </div>
+  <div class="stats" id="st"></div><div id="fl"></div>
+</div>
+</div>
+</div>
+
+<div class="mbg" id="mbg"><div class="modal">
+<h3>Add Ingredient</h3>
+<div class="fg"><label>Item</label><input id="mn" placeholder="e.g. Chicken breast"></div>
+<div class="fg"><label>Quantity</label><input id="mq" placeholder="e.g. 500g"></div>
+<div class="fg"><label>Category</label><select id="mc"></select></div>
+<input type="hidden" id="mid">
+<div class="mbtns"><button class="btn btn-secondary" onclick="cM()">Cancel</button><button class="btn btn-primary" onclick="sI()">Add</button></div>
+</div></div>
+
+<!-- Firebase SDK loaded dynamically below -->
+
+<script>
+// ============================================================
+// FIREBASE CONFIG - Replace with your own Firebase project config
+// ============================================================
+var firebaseConfig = {
+  apiKey: "AIzaSyByXbYhL4Xsv98Ptz6Ibxh5EskTQYoUySE",
+  authDomain: "payne-meal-planner.firebaseapp.com",
+  databaseURL: "https://payne-meal-planner-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "payne-meal-planner",
+  storageBucket: "payne-meal-planner.firebasestorage.app",
+  messagingSenderId: "763231591797",
+  appId: "1:763231591797:web:c6625b2e7a94a1c225073c"
+};
+// ============================================================
+
+var firebaseReady = false;
+var db = null;
+var dbRef = null;
+
+function bootFirebase() {
+  if (firebaseConfig.apiKey === "YOUR_API_KEY") return;
+  var s1 = document.createElement('script');
+  s1.src = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js';
+  s1.onload = function() {
+    var s2 = document.createElement('script');
+    s2.src = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js';
+    s2.onload = function() { try { firebase.initializeApp(firebaseConfig); firebaseReady=true; db=firebase.database(); dbRef=db.ref('mealplanner'); checkUser(); } catch(e){} };
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s1);
+}
+
+var D=['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'];
+var C=[{id:'fruit',n:'Fruit',i:'🍎'},{id:'vegetables',n:'Vegetables',i:'🥦'},{id:'meat',n:'Meat & Poultry',i:'🥩'},{id:'seafood',n:'Seafood',i:'🐟'},{id:'deli',n:'Deli',i:'🧀'},{id:'dairy',n:'Dairy & Fridge',i:'🥛'},{id:'bakery',n:'Bakery & Bread',i:'🍞'},{id:'frozen',n:'Frozen',i:'🧊'},{id:'pantry',n:'Pantry & Dry Goods',i:'🫙'},{id:'condiments',n:'Sauces & Condiments',i:'🫒'},{id:'drinks',n:'Drinks',i:'🥤'},{id:'snacks',n:'Snacks',i:'🍿'},{id:'household',n:'Household',i:'🧹'},{id:'health',n:'Health & Beauty',i:'💊'},{id:'other',n:'Other',i:'📦'}];
+var USERS=['Adam','Alana','Zara','Olivia'];
+
+var S={m:{},ig:{},oi:{lunches:[],treats:[],household:[],staples:[],other:[]},ck:[],history:[]};
+var curUser='';
+var aT='lunches';
+
+// ===== USER MANAGEMENT =====
+function setUser(name){
+  curUser=name;
+  localStorage.setItem('pmpUser',name);
+  document.getElementById('app-setup').style.display='none';
+  document.getElementById('app-main').style.display='block';
+  document.getElementById('userName').textContent=name;
+  initApp();
+}
+function switchUser(){
+  localStorage.removeItem('pmpUser');
+  document.getElementById('app-main').style.display='none';
+  document.getElementById('app-setup').style.display='block';
+}
+function checkUser(){
+  var u=localStorage.getItem('pmpUser');
+  if(u&&USERS.indexOf(u)>-1){setUser(u)}
+  else{document.getElementById('app-setup').style.display='block'}
+}
+
+// ===== FIREBASE SYNC =====
+function initApp(){
+  if(!dbRef) return;
+  dbRef.on('value',function(snap){
+    var data=snap.val();
+    if(data){
+      S.m=data.meals||{};
+      S.ig=data.ingredients||{};
+      S.oi=data.otherItems||{lunches:[],treats:[],household:[],staples:[],other:[]};
+      S.history=data.history||[];
+      S.ck=data.checked||[];
+    }
+    rM();rO();
+    var pg=document.querySelector('.page.active');
+    if(pg&&pg.id==='page-shopping')rI();
+    if(pg&&pg.id==='page-final')bFL();
+  });
+}
+function svDB(){
+  if(!dbRef) return;
+  dbRef.set({meals:S.m,ingredients:S.ig,otherItems:S.oi,checked:S.ck,history:S.history||[]});
+}
+
+// ===== NAV =====
+function showPage(p){document.querySelectorAll('.page').forEach(function(e){e.classList.remove('active')});document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('.nav-tab').forEach(function(e){e.classList.remove('active')});document.getElementById('t-'+p).classList.add('active');if(p==='shopping')rI();if(p==='final')bFL()}
+
+// ===== HELPERS =====
+// Get the start of the current week (Saturday). If today is Sun-Fri, use the NEXT Saturday.
+function gW(){var n=new Date(),d=n.getDay(),diff=d===6?0:(6-d);return new Date(n.getFullYear(),n.getMonth(),n.getDate()+diff)}
+function fD(d){if(typeof d==='string')d=new Date(d+'T00:00:00');return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]}
+function eH(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function eA(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+
+// ===== MEAL PLAN =====
+function rM(){
+  var ws=gW(),we=new Date(ws);we.setDate(ws.getDate()+6);
+  document.getElementById('wr').textContent=fD(ws)+' - '+fD(we);
+  var h='';
+  D.forEach(function(day,i){
+    var dd=new Date(ws);dd.setDate(ws.getDate()+i);
+    var td=dd.toDateString()===new Date().toDateString();
+    var m=S.m[day]||{s:[],x:null};
+    var ss=m.s||[];
+    h+='<div class="day-card"><div class="day-header'+(td?' today':'')+'"><span>'+day+'</span><span>'+fD(dd)+'</span></div><div class="day-body">';
+    if(!ss.length)h+='<p style="color:var(--text-muted);font-size:11px;text-align:center;padding:6px">No suggestions</p>';
+    ss.forEach(function(sg,idx){
+      var sel=m.x===idx;
+      h+='<div class="sug'+(sel?' sel':'')+'"><div class="sug-info"><div class="sug-name">'+eH(sg.n)+'</div><div class="sug-author">'+eH(sg.a)+'</div></div><div class="sug-acts"><button class="ib" onclick="rSug(\''+day+'\','+idx+')">✕</button><div class="sb" onclick="xM(\''+day+'\','+idx+')">'+(sel?'✓':'')+'</div></div></div>';
+    });
+    h+='<div class="add-row"><input placeholder="Suggest a meal..." id="i-'+day+'" onkeydown="if(event.key===\'Enter\')aS(\''+day+'\')"><button class="btn btn-primary btn-sm" onclick="aS(\''+day+'\')">+</button></div></div></div>';
+  });
+  document.getElementById('mg').innerHTML=h;
+}
+function aS(day){
+  var inp=document.getElementById('i-'+day),v=inp.value.trim();
+  if(!v)return;
+  if(!S.m[day])S.m[day]={s:[],x:null};
+  if(!S.m[day].s)S.m[day].s=[];
+  S.m[day].s.push({n:v,a:curUser});
+  svDB();inp.value='';
+}
+function rSug(day,idx){
+  if(!S.m[day])return;
+  S.m[day].s.splice(idx,1);
+  if(S.m[day].x===idx)S.m[day].x=null;
+  else if(S.m[day].x>idx)S.m[day].x--;
+  svDB();
+}
+function xM(day,idx){
+  if(!S.m[day])S.m[day]={s:[],x:null};
+  S.m[day].x=S.m[day].x===idx?null:idx;
+  svDB();
+}
+function resetWeek(){
+  if(!confirm('Start a new week? This clears meals and ingredients (staples are kept).'))return;
+  // Collect all items from this week (ingredients + other items except staples)
+  var weekItems=[];
+  Object.keys(S.ig||{}).forEach(function(k){(S.ig[k]||[]).forEach(function(ig){weekItems.push(ig.n.toLowerCase().trim())})});
+  Object.keys(S.oi||{}).forEach(function(t){if(t==='staples')return;(S.oi[t]||[]).forEach(function(it){if(it.n&&it.n.trim())weekItems.push(it.n.toLowerCase().trim())})});
+  // Also include staples that were on the list (they count as purchased)
+  (S.oi.staples||[]).forEach(function(it){if(it.n&&it.n.trim())weekItems.push(it.n.toLowerCase().trim())});
+  // Archive this week (deduplicate items)
+  var unique=[];weekItems.forEach(function(x){if(unique.indexOf(x)===-1)unique.push(x)});
+  if(!S.history)S.history=[];
+  if(unique.length)S.history.push({date:new Date().toISOString().slice(0,10),items:unique});
+  // Keep only last 8 weeks of history
+  if(S.history.length>8)S.history=S.history.slice(S.history.length-8);
+  // Auto-promote: items appearing 3+ times in last 4 weeks become staples
+  var keepStaples=S.oi.staples||[];
+  var recentWeeks=S.history.slice(Math.max(0,S.history.length-4));
+  if(recentWeeks.length>=3){
+    var freq={};
+    recentWeeks.forEach(function(w){w.items.forEach(function(item){freq[item]=(freq[item]||0)+1})});
+    var existingNames=keepStaples.map(function(s){return s.n.toLowerCase().trim()});
+    Object.keys(freq).forEach(function(item){
+      if(freq[item]>=3&&existingNames.indexOf(item)===-1){
+        keepStaples.push({n:item.charAt(0).toUpperCase()+item.slice(1),q:'',c:'other'});
+      }
+    });
+  }
+  S.m={};S.ig={};S.ck=[];
+  S.oi={lunches:[],treats:[],household:[],staples:keepStaples,other:[]};
+  D.forEach(function(d){S.m[d]={s:[],x:null}});
+  svDB();
+  if(keepStaples.length)alert('Staples updated! Items appearing 3+ times in the last 4 weeks were auto-added.');
+}
+
+// ===== INGREDIENTS =====
+function rI(){
+  var c=document.getElementById('mi'),sel=[];
+  D.forEach(function(day){
+    var m=S.m[day]||{s:[],x:null};
+    if(m.x!==null&&m.s&&m.s[m.x]){
+      sel.push({day:day,n:m.s[m.x].n,id:day+'-'+m.x});
+    } else if(m.s&&m.s.length===1){
+      sel.push({day:day,n:m.s[0].n,id:day+'-0'});
+    }
+  });
+  if(!sel.length){c.innerHTML='<p style="color:var(--text-muted);font-size:12px;text-align:center;padding:14px">Add meals on the Meal Plan tab, then select one per day (tap the circle) to add ingredients here.</p>';return}
+  var h='';
+  sel.forEach(function(sm){
+    var ings=S.ig[sm.id]||[];
+    h+='<div style="margin-bottom:12px;padding:8px;border:1px solid var(--border-light);border-radius:var(--radius-sm)">';
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-weight:600;font-size:12px">'+eH(sm.n)+' <span style="color:var(--text-muted);font-size:10px">('+sm.day+')</span></span><button class="btn btn-primary btn-sm" onclick="oM(\''+sm.id+'\')">+ Add</button></div>';
+    if(!ings.length)h+='<p style="color:var(--text-muted);font-size:11px">No ingredients</p>';
+    ings.forEach(function(ig,idx){
+      var cat=C.find(function(x){return x.id===ig.c})||C[14];
+      h+='<div class="irow"><span style="flex:1">'+eH(ig.n)+'</span><span style="color:var(--text-secondary);min-width:40px">'+eH(ig.q)+'</span><span style="font-size:10px;padding:1px 5px;border-radius:3px;background:var(--border-light)">'+cat.i+' '+cat.n+'</span><button class="ib" onclick="dI(\''+sm.id+'\','+idx+')">✕</button></div>';
+    });
+    h+='</div>';
+  });
+  c.innerHTML=h;
+}
+function oM(id){document.getElementById('mid').value=id;document.getElementById('mn').value='';document.getElementById('mq').value='';document.getElementById('mbg').classList.add('show');document.getElementById('mn').focus()}
+function cM(){document.getElementById('mbg').classList.remove('show')}
+function sI(){
+  var id=document.getElementById('mid').value,n=document.getElementById('mn').value.trim(),q=document.getElementById('mq').value.trim()||'1',cat=document.getElementById('mc').value;
+  if(!n)return;
+  if(!S.ig[id])S.ig[id]=[];
+  S.ig[id].push({n:n,q:q,c:cat});
+  svDB();cM();
+}
+function dI(id,idx){if(S.ig[id])S.ig[id].splice(idx,1);svDB()}
+
+// ===== OTHER ITEMS =====
+function sOT(t,el){aT=t;document.querySelectorAll('#oTabs .tab').forEach(function(e){e.classList.remove('active')});el.classList.add('active');rO()}
+function rO(){
+  var items=S.oi[aT]||[],h='';
+  items.forEach(function(it,idx){
+    h+='<div class="irow"><input style="flex:2" value="'+eA(it.n)+'" onchange="uO('+idx+',\'n\',this.value)" placeholder="Item"><input style="width:55px" value="'+eA(it.q)+'" onchange="uO('+idx+',\'q\',this.value)" placeholder="Qty"><select onchange="uO('+idx+',\'c\',this.value)">';
+    C.forEach(function(c){h+='<option value="'+c.id+'"'+(it.c===c.id?' selected':'')+'>'+c.i+' '+c.n+'</option>'});
+    h+='</select><button class="ib" onclick="dO('+idx+')" style="color:var(--error)">✕</button></div>';
+  });
+  if(!items.length)h='<p style="color:var(--text-muted);font-size:11px;text-align:center;padding:10px">No items yet</p>';
+  document.getElementById('oil').innerHTML=h;
+}
+function addOI(){if(!S.oi[aT])S.oi[aT]=[];S.oi[aT].push({n:'',q:'1',c:'other'});svDB()}
+function uO(idx,f,v){S.oi[aT][idx][f]=v;svDB()}
+function dO(idx){S.oi[aT].splice(idx,1);svDB()}
+
+// ===== FINAL LIST =====
+function bFL(){
+  var all=[];
+  Object.keys(S.ig||{}).forEach(function(k){(S.ig[k]||[]).forEach(function(ig){all.push({n:ig.n,q:ig.q,c:ig.c,src:'meal'})})});
+  Object.keys(S.oi||{}).forEach(function(t){(S.oi[t]||[]).forEach(function(it){if(it.n&&it.n.trim())all.push({n:it.n,q:it.q,c:it.c,src:t})})});
+  var mg={};
+  all.forEach(function(it){var k=it.n.toLowerCase().trim()+'|'+it.c;if(!mg[k])mg[k]={n:it.n,c:it.c,qs:[],sr:[]};mg[k].qs.push(it.q);if(mg[k].sr.indexOf(it.src)===-1)mg[k].sr.push(it.src)});
+  var gr={};C.forEach(function(c){gr[c.id]=[]});
+  Object.keys(mg).forEach(function(k){var it=mg[k],cat=it.c||'other';if(!gr[cat])gr[cat]=[];gr[cat].push(it)});
+  var tot=0,chk=0,h='';
+  C.forEach(function(cat){
+    var items=gr[cat.id];if(!items||!items.length)return;
+    tot+=items.length;
+    h+='<div class="ssec"><div class="sh"><span>'+cat.i+'</span> '+cat.n+'<span class="badge">'+items.length+'</span></div>';
+    items.forEach(function(it){
+      var k=it.n.toLowerCase().trim()+'|'+it.c,ic=(S.ck||[]).indexOf(k)>-1;
+      if(ic)chk++;
+      var qd=it.qs.length>1?it.qs.join(' + '):it.qs[0];
+      h+='<div class="si'+(ic?' chk':'')+'" data-k="'+encodeURIComponent(k)+'"><input type="checkbox"'+(ic?' checked':'')+' onchange="tC(this)"><span class="sn">'+eH(it.n)+'</span><span class="sq">'+eH(qd)+'</span>';
+      it.sr.forEach(function(s){h+='<span class="ss">'+s+'</span>'});
+      h+='</div>';
+    });
+    h+='</div>';
+  });
+  if(!tot)h='<p style="color:var(--text-muted);text-align:center;padding:24px">No items. Add ingredients or other items in Shopping tab.</p>';
+  document.getElementById('fl').innerHTML=h;
+  document.getElementById('st').innerHTML='<div class="stb"><div class="stv">'+tot+'</div><div class="stl">Total</div></div><div class="stb"><div class="stv" style="color:var(--success)">'+chk+'</div><div class="stl">Done</div></div><div class="stb"><div class="stv" style="color:var(--warning)">'+(tot-chk)+'</div><div class="stl">Left</div></div>';
+}
+function tC(cb){
+  var k=decodeURIComponent(cb.parentElement.dataset.k);
+  if(!S.ck)S.ck=[];
+  if(cb.checked){if(S.ck.indexOf(k)===-1)S.ck.push(k)}
+  else{S.ck=S.ck.filter(function(x){return x!==k})}
+  svDB();
+}
+function unC(){S.ck=[];svDB()}
+
+// ===== INIT =====
+var cs=document.getElementById('mc');
+if(cs){
+C.forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent=c.i+' '+c.n;cs.appendChild(o)});
+document.getElementById('mn').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('mq').focus()}};
+document.getElementById('mq').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();sI()}};
+}
+// Boot Firebase if config is real; otherwise show setup message
+if(firebaseConfig.apiKey !== "YOUR_API_KEY") { bootFirebase(); }
+else { document.addEventListener('DOMContentLoaded',function(){ document.body.innerHTML='<div style="max-width:500px;margin:60px auto;text-align:center;font-family:sans-serif;padding:20px"><h2>🍽️ Payne Meal Planner</h2><p style="margin:16px 0;color:#64748b">Firebase not configured yet.</p><p style="color:#94a3b8;font-size:13px">Replace the placeholder firebaseConfig values in index.html with your real Firebase project credentials, then reload.</p></div>'; }); }
+</script>
+</body>
+</html>
