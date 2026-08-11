@@ -318,6 +318,7 @@ function cM(){document.getElementById('mbg').classList.remove('show')}
 function sI(){
   var id=document.getElementById('mid').value,n=document.getElementById('mn').value.trim(),q=document.getElementById('mq').value.trim()||'1',cat=document.getElementById('mc').value;
   if(!n)return;
+  var g=guessCategory(n);if(g)cat=g;
   if(!S.ig[id])S.ig[id]=[];
   S.ig[id].push({n:n,q:q,c:cat});
   svDB();cM();
@@ -325,6 +326,33 @@ function sI(){
 function dI(id,idx){if(S.ig[id])S.ig[id].splice(idx,1);svDB()}
 
 // ===== OTHER ITEMS =====
+// Auto-categorise items based on name keywords
+function guessCategory(name){
+  var n=name.toLowerCase().trim();
+  var rules=[
+    {c:'fruit',w:['apple','banana','orange','grape','strawberr','blueberr','raspberr','mango','pear','peach','plum','melon','watermelon','pineapple','kiwi','lemon','lime','avocado','berries','nectarine','mandarin','cherry','cherries','fruit']},
+    {c:'vegetables',w:['broccoli','spinach','lettuce','carrot','tomato','potato','onion','garlic','capsicum','pepper','zucchini','cucumber','celery','corn','pumpkin','mushroom','beans','peas','asparagus','cauliflower','kale','cabbage','eggplant','beetroot','sweet potato','spring onion','leek','salad','rocket','herb','basil','parsley','coriander','mint','chilli','ginger','veg']},
+    {c:'meat',w:['chicken','beef','lamb','pork','mince','steak','sausage','bacon','ham','turkey','veal','rissole','chop','drumstick','thigh','breast','wing','roast']},
+    {c:'seafood',w:['fish','salmon','tuna','prawn','shrimp','crab','lobster','mussel','oyster','calamari','squid','barramundi','cod','snapper']},
+    {c:'deli',w:['salami','prosciutto','chorizo','pastrami','hummus','dip','olive','cheese','brie','camembert','cheddar','feta','haloumi','halloumi','parmesan','mozzarella']},
+    {c:'dairy',w:['milk','yoghurt','yogurt','cream','butter','egg','eggs','cheese','sour cream','custard','juice','smoothie']},
+    {c:'bakery',w:['bread','rolls','bun','buns','bagel','croissant','wrap','wraps','tortilla','pita','sourdough','loaf','muffin','crumpet']},
+    {c:'pantry',w:['rice','pasta','noodle','flour','sugar','cereal','oat','oats','oil','vinegar','stock','broth','can','tinned','lentil','chickpea','couscous','quinoa','nut','nuts','almond','peanut','honey','jam','vegemite','spread','tea','coffee','cocoa','baking','bicarb','yeast']},
+    {c:'condiments',w:['sauce','ketchup','mustard','mayo','mayonnaise','soy sauce','dressing','salt','pepper','spice','cumin','paprika','oregano','chilli sauce','sriracha','relish','chutney','marinade','sesame','curry paste']},
+    {c:'drinks',w:['water','juice','cordial','soft drink','coke','lemonade','beer','wine','soda','sparkling','kombucha','energy drink','iced tea']},
+    {c:'snacks',w:['chips','chocolate','biscuit','biscuits','cookie','cookies','cracker','crackers','muesli bar','popcorn','lolly','lollies','candy','ice cream','gelato','tim tam']},
+    {c:'household',w:['detergent','washing','dishwash','sponge','bin bag','bin liner','garbage','cling wrap','foil','aluminium','paper towel','toilet paper','tissues','cleaning','bleach','wipes','laundry','softener']},
+    {c:'health',w:['shampoo','conditioner','soap','body wash','toothpaste','toothbrush','deodorant','sunscreen','moisturiser','razor','vitamin','panadol','nurofen','band aid','floss']},
+    {c:'frozen',w:['frozen','ice cream','gelato','fish finger','nugget','pizza','frozen veg','frozen fruit','ice block','popsicle']}
+  ];
+  for(var i=0;i<rules.length;i++){
+    for(var j=0;j<rules[i].w.length;j++){
+      if(n.indexOf(rules[i].w[j])>-1)return rules[i].c;
+    }
+  }
+  return null;
+}
+
 function sOT(t,el){aT=t;document.querySelectorAll('#oTabs .tab').forEach(function(e){e.classList.remove('active')});el.classList.add('active');rO()}
 function rO(){
   var items=S.oi[aT]||[],h='';
@@ -336,8 +364,8 @@ function rO(){
   if(!items.length)h='<p style="color:var(--text-muted);font-size:11px;text-align:center;padding:10px">No items yet</p>';
   document.getElementById('oil').innerHTML=h;
 }
-function addOI(){if(!S.oi[aT])S.oi[aT]=[];S.oi[aT].push({n:'',q:'1',c:'other'});svDB()}
-function uO(idx,f,v){S.oi[aT][idx][f]=v;svDB()}
+function addOI(){if(!S.oi[aT])S.oi[aT]=[];var defCat=aT==='staples'?'dairy':aT==='household'?'household':'other';S.oi[aT].push({n:'',q:'1',c:defCat});svDB()}
+function uO(idx,f,v){S.oi[aT][idx][f]=v;if(f==='n'){var g=guessCategory(v);if(g)S.oi[aT][idx].c=g;}svDB();rO()}
 function dO(idx){S.oi[aT].splice(idx,1);svDB()}
 
 // ===== FINAL LIST =====
